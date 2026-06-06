@@ -5,7 +5,7 @@ class Movimentacao(Base):
     __tablename__ = "movimentacoes"
 
     id = Column(Integer, primary_key=True, index=True)
-    conta_id = Column(Integer, ForeignKey("contas_correntes.id"))
+    conta_id = Column(Integer, ForeignKey("conta_corrente.id"))
     valor = Column(Float, nullable=False)
     tipo = Column(String, nullable=False)   # "deposito" ou "saque"
     descricao = Column(String, nullable=True)

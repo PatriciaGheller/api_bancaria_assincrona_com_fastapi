@@ -3,7 +3,7 @@ from sqlalchemy.orm import relationship
 from src.database import Base
 
 class ContaCorrente(Base):
-    __tablename__ = "contas_correntes"
+    __tablename__ = "conta_corrente"
 
     id = Column(Integer, primary_key=True, index=True)
     cliente_id = Column(Integer, ForeignKey("clientes.id"))

@@ -4,9 +4,9 @@ from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from src.routes import accounts, auth, movimentacoes
+from src.routes import contas, auth, movimentacoes
 from src.database import database
-from src.exceptions import ContaNaoEncontradaError, OperacaoInvalidaError
+from src.exception import ContaNaoEncontradaError, OperacaoInvalidaError
 
 
 @asynccontextmanager
@@ -65,9 +65,13 @@ app.add_middleware(
 
 # Rotas
 app.include_router(auth.router, tags=["auth"])
-app.include_router(accounts.router, tags=["contas"])
+app.include_router(contas.router, tags=["contas"])
 app.include_router(movimentacoes.router, tags=["movimentacoes"])
 
+# Endpoint raiz para passar no teste
+@app.get("/")
+async def root():
+    return {"message": "API Bancária funcionando!"}
 
 # Tratamento de exceções customizadas
 @app.exception_handler(ContaNaoEncontradaError)

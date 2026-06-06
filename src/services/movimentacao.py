@@ -1,18 +1,19 @@
 from databases.interfaces import Record
+from sqlalchemy import select, update, insert
 from src.database import database
-from src.exceptions import ContaNaoEncontradaError, OperacaoInvalidaError
-from src.models.conta_corrente import contas_correntes
-from src.models.movimentacao import movimentacoes
+from src.exception import ContaNaoEncontradaError, OperacaoInvalidaError
+from src.models.conta_corrente import ContaCorrente
+from src.models.movimentacao import Movimentacao
 from src.schemas.movimentacao import MovimentacaoIn
 
 class MovimentacaoService:
     async def read_all(self, conta_id: int, limit: int, skip: int = 0) -> list[Record]:
-        query = movimentacoes.select().where(movimentacoes.c.conta_id == conta_id).limit(limit).offset(skip)
+        query = select(Movimentacao).where(Movimentacao.conta_id == conta_id).limit(limit).offset(skip)
         return await database.fetch_all(query)
 
     @database.transaction()
     async def create(self, mov: MovimentacaoIn) -> Record:
-        query = contas_correntes.select().where(contas_correntes.c.id == mov.conta_id)
+        query = select(ContaCorrente).where(ContaCorrente.id == mov.conta_id)
         conta = await database.fetch_one(query)
         if not conta:
             raise ContaNaoEncontradaError
@@ -29,15 +30,15 @@ class MovimentacaoService:
         # Atualizar saldo da conta
         await self.__atualizar_saldo(mov.conta_id, saldo)
 
-        query = movimentacoes.select().where(movimentacoes.c.id == mov_id)
+        query = select(Movimentacao).where(Movimentacao.id == mov_id)
         return await database.fetch_one(query)
 
     async def __atualizar_saldo(self, conta_id: int, saldo: float) -> None:
-        command = contas_correntes.update().where(contas_correntes.c.id == conta_id).values(saldo=saldo)
+        command = update(ContaCorrente).where(ContaCorrente.id == conta_id).values(saldo=saldo)
         await database.execute(command)
 
     async def __registrar_movimentacao(self, mov: MovimentacaoIn) -> int:
-        command = movimentacoes.insert().values(
+        command = insert(Movimentacao).values(
             conta_id=mov.conta_id,
             tipo=mov.tipo,
             valor=mov.valor,
